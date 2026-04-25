@@ -405,57 +405,46 @@ impl<const A: usize> DiscoveredDevice<A> {
     ///
     /// Other keys (RI, T, ICD, CP, etc.) are ignored.
     pub fn set_txt_value(&mut self, key: &str, value: &str) {
-        match key.to_ascii_lowercase().as_str() {
-            "d" => {
-                if let Ok(d) = value.parse::<u16>() {
-                    // Discriminator is a 12-bit value (0-4095)
-                    if d <= 0xFFF {
-                        self.discriminator = d;
-                    }
+        if key.eq_ignore_ascii_case("d") {
+            if let Ok(d) = value.parse::<u16>() {
+                // Discriminator is a 12-bit value (0-4095)
+                if d <= 0xFFF {
+                    self.discriminator = d;
                 }
             }
-            "vp" => {
-                if let Some(plus_pos) = value.find('+') {
-                    if let Ok(vid) = value[..plus_pos].parse::<u16>() {
-                        self.vendor_id = vid;
-                    }
-                    if let Ok(pid) = value[plus_pos + 1..].parse::<u16>() {
-                        self.product_id = pid;
-                    }
+        } else if key.eq_ignore_ascii_case("vp") {
+            if let Some(plus_pos) = value.find('+') {
+                if let Ok(vid) = value[..plus_pos].parse::<u16>() {
+                    self.vendor_id = vid;
+                }
+                if let Ok(pid) = value[plus_pos + 1..].parse::<u16>() {
+                    self.product_id = pid;
                 }
             }
-            "cm" => {
-                self.commissioning_mode = CommissioningMode::from_txt_value(value);
+        } else if key.eq_ignore_ascii_case("cm") {
+            self.commissioning_mode = CommissioningMode::from_txt_value(value);
+        } else if key.eq_ignore_ascii_case("dt") {
+            if let Ok(dt) = value.parse::<u32>() {
+                self.device_type = dt;
             }
-            "dt" => {
-                if let Ok(dt) = value.parse::<u32>() {
-                    self.device_type = dt;
-                }
+        } else if key.eq_ignore_ascii_case("sii") {
+            if let Ok(sii) = value.parse::<u32>() {
+                self.mrp_retry_interval_idle = Some(sii);
             }
-            "sii" => {
-                if let Ok(sii) = value.parse::<u32>() {
-                    self.mrp_retry_interval_idle = Some(sii);
-                }
+        } else if key.eq_ignore_ascii_case("sai") {
+            if let Ok(sai) = value.parse::<u32>() {
+                self.mrp_retry_interval_active = Some(sai);
             }
-            "sai" => {
-                if let Ok(sai) = value.parse::<u32>() {
-                    self.mrp_retry_interval_active = Some(sai);
-                }
+        } else if key.eq_ignore_ascii_case("ph") {
+            if let Ok(ph) = value.parse::<u16>() {
+                self.pairing_hint = Some(ph);
             }
-            "ph" => {
-                if let Ok(ph) = value.parse::<u16>() {
-                    self.pairing_hint = Some(ph);
-                }
-            }
-            "pi" => {
-                self.pairing_instruction.clear();
-                write_unwrap!(&mut self.pairing_instruction, "{}", value);
-            }
-            "dn" => {
-                self.device_name.clear();
-                write_unwrap!(&mut self.device_name, "{}", value);
-            }
-            _ => {}
+        } else if key.eq_ignore_ascii_case("pi") {
+            self.pairing_instruction.clear();
+            write_unwrap!(&mut self.pairing_instruction, "{}", value);
+        } else if key.eq_ignore_ascii_case("dn") {
+            self.device_name.clear();
+            write_unwrap!(&mut self.device_name, "{}", value);
         }
     }
 
